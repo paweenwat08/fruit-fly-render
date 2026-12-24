@@ -23,6 +23,8 @@ const TH = {
   Settings: "การตั้งค่า",
   "Model of anatomical connectivity, not a recording of a living fly.":
     "เป็นแบบจำลองจากโครงข่ายเซลล์ประสาท ไม่ใช่การบันทึกจากแมลงวันที่มีชีวิต",
+  "foot-keyword":
+    "เว็บไซต์นี้ใช้แค่การจับคำ (keyword) ยังไม่มี AI เนื่องจากไม่มีตัง หากต้องการใช้ AI เพื่อให้ได้คำตอบที่ดีขึ้น ดูได้ที่ <a href=\"https://github.com/paweenwat08/talk-with-fruit-fly\" target=\"_blank\" rel=\"noopener\">talk-with-fruit-fly บน GitHub</a>",
   "foot-data":
     'ข้อมูลคอนเนกโทม: <a href="https://flywire.ai" rel="noopener">FlyWire</a> (Dorkenwald et al. 2024; Schlegel et al. 2024) สัญญาอนุญาต <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="noopener license">CC BY-NC 4.0</a> แบบจำลองสมองตาม Shiu et al. 2024',
   "foot-data-lab":

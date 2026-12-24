@@ -1,0 +1,269 @@
+# "The fly learns words": memory configuration (model extension beyond Shiu et al. 2024).
+# Every cell type below is resolved against data/processed/neuron_index.parquet
+# (FlyWire v783 primary_type) by flybrain.memory_config.load_memory_config.
+
+# ---------------------------------------------------------------------------
+# Glomerulus pool: every ORN_<glomerulus> type in the index (53 in v783) minus
+# the exclusions below. Exclusion names must be glomeruli of an ORN_/HRN_/TRN_
+# type in the index (the loader rejects typos).
+#
+# Thermo- and hygrosensory glomeruli: in FlyWire v783 their receptor neurons are
+# typed HRN_VP1d, HRN_VP1l, HRN_VP4, HRN_VP5 (hygro) and TRN_VP1m, TRN_VP2,
+# TRN_VP3a, TRN_VP3b (thermo), not ORN_*, so they are never in the pool. They are
+# listed anyway so the exclusion and its reason are explicit.
+# ---------------------------------------------------------------------------
+glomeruli:
+  exclude:
+    - name: V
+      reason: "CO2 glomerulus (ORN_V, Gr21a/Gr63a): innate avoidance (Suh et al. 2004 Nature); a learned word must not carry innate valence."
+    - name: DA1
+      reason: "cVA pheromone glomerulus (ORN_DA1, Or67d): innate, sex-specific behaviour (Kurtovic et al. 2007 Nature)."
+    - name: VP1d
+      reason: "Hygrosensory (FlyWire type HRN_VP1d); not an odor channel. No ORN_ type in v783."
+    - name: VP1l
+      reason: "Hygrosensory (FlyWire type HRN_VP1l); not an odor channel. No ORN_ type in v783."
+    - name: VP4
+      reason: "Hygrosensory (FlyWire type HRN_VP4); not an odor channel. No ORN_ type in v783."
+    - name: VP5
+      reason: "Hygrosensory (FlyWire type HRN_VP5); not an odor channel. No ORN_ type in v783."
+    - name: VP1m
+      reason: "Thermosensory (FlyWire type TRN_VP1m); not an odor channel. No ORN_ type in v783."
+    - name: VP2
+      reason: "Thermosensory (FlyWire type TRN_VP2); not an odor channel. No ORN_ type in v783."
+    - name: VP3a
+      reason: "Thermosensory (FlyWire type TRN_VP3a); not an odor channel. No ORN_ type in v783."
+    - name: VP3b
+      reason: "Thermosensory (FlyWire type TRN_VP3b); not an odor channel. No ORN_ type in v783."
+
+# ---------------------------------------------------------------------------
+# Word -> odor input targets (spec §14.2): the uniglomerular projection neurons
+# (PNs) of each code glomerulus. Rule: a PN type is uniglomerular if it matches
+# `pattern` (`<glomerulus>_<lineage>PN<n>`, no "+" so multiglomerular types such as
+# VP1d+VP4_l2PN1 or M_* never match); its glomerulus is the prefix before the
+# first "_". VM6l, VM6m and VM6v have no PN type of their own in FlyWire v783;
+# their PNs are typed VM6_adPN, so the three share it (`aliases`). A pool glomerulus
+# with no mapped PN is dropped from the pool with a warning (none in v783).
+# The pool itself is still built from the ORN_ types of the full neuron index.
+# ---------------------------------------------------------------------------
+pn_mapping:
+  pattern: '^([A-Za-z0-9]+)_[a-z0-9]*PN\d*$'
+  aliases: {VM6l: VM6, VM6m: VM6, VM6v: VM6}
+
+# Regexes on primary_type.
+cell_types:
+  kc: "^KC"                # 5,177 Kenyon cells (KCab*, KCapbp*, KCg*)
+  mbon: "^MBON"            # 96 MB output neurons (35 types incl. -like)
+  pam: "^PAM"              # 303 reward dopamine neurons
+  ppl1: "^PPL10[1-8]$"     # 16 punishment dopamine neurons (PPL101-PPL108)
+  # Memory-centre circuit only (flybrain.mb_circuit, spec §14.1):
+  apl: "^APL$"             # 2 anterior paired lateral neurons
+  dpm: "^DPM$"             # 2 dorsal paired medial neurons
+  pn: "PN"                 # any projection-neuron type; kept only if it synapses onto a KC
+
+# ---------------------------------------------------------------------------
+# MBON numbering. FlyWire v783 MBONxx types follow the hemibrain numbering
+# (Li et al. 2020 eLife 9:e62576), which keeps Aso et al. 2014a eLife 3:e04577
+# Table 1 for MBON01-MBON22 ("MBON-01 ... MBON-22", also reprinted as Table 1 of
+# Aso et al. 2014b eLife 3:e04580) and adds MBON23-MBON35 (compartments from
+# Li et al. 2020 Figure 8 and its figure supplements). MBON08 (MBON-γ3, defined by
+# MB083C) "was not found in the hemibrain volume" (Li et al. 2020) and is not a type
+# in FlyWire v783 either. MBON15-like / MBON17-like are extra cells similar to
+# MBON15 / MBON17 (Li et al. 2020: "we refer to as MBON15-like and MBON17-like").
+# ---------------------------------------------------------------------------
+mbon_numbering:
+  MBON01: "MBON-γ5β′2a (M4/M6 cluster, glutamate)"
+  MBON02: "MBON-β2β′2a (M4/M6 cluster, glutamate)"
+  MBON03: "MBON-β′2mp (M4/M6 cluster, glutamate)"
+  MBON04: "MBON-β′2mp_bilateral (M4/M6 cluster, glutamate)"
+  MBON05: "MBON-γ4>γ1γ2 (MV2 cluster, glutamate)"
+  MBON06: "MBON-β1>α (MV2 cluster, glutamate)"
+  MBON07: "MBON-α1 (MV2 cluster, glutamate)"
+  MBON08: "MBON-γ3 (γ3 cluster, GABA); not present in FlyWire v783"
+  MBON09: "MBON-γ3β′1 (γ3 cluster, GABA)"
+  MBON10: "MBON-β′1 (GABA)"
+  MBON11: "MBON-γ1pedc>α/β (GABA)"
+  MBON12: "MBON-γ2α′1 (V3/V4 cluster, acetylcholine)"
+  MBON13: "MBON-α′2 (V3/V4 cluster, acetylcholine)"
+  MBON14: "MBON-α3 (V3/V4 cluster, acetylcholine)"
+  MBON15: "MBON-α′1 (V2 cluster, acetylcholine)"
+  MBON15-like: "similar to MBON-α′1 (Li et al. 2020)"
+  MBON16: "MBON-α′3ap (V2 cluster, acetylcholine)"
+  MBON17: "MBON-α′3m (V2 cluster, acetylcholine)"
+  MBON17-like: "similar to MBON-α′3m (Li et al. 2020)"
+  MBON18: "MBON-α2sc (V2 cluster, acetylcholine)"
+  MBON19: "MBON-α2p3p (V2 cluster, acetylcholine)"
+  MBON20: "MBON-γ1γ2 (transmitter N.D. in Aso 2014)"
+  MBON21: "MBON-γ4γ5 (transmitter N.D. in Aso 2014)"
+  MBON22: "MBON-calyx (transmitter N.D. in Aso 2014)"
+  MBON23: "MBON-α2sp (hemibrain; not in Aso 2014b)"
+  MBON24: "atypical MBON β2γ5 (Li et al. 2020)"
+  MBON25: "atypical MBON γ1γ2 (Li et al. 2020)"
+  MBON26: "atypical MBON β′2d (Li et al. 2020)"
+  MBON27: "atypical MBON γ5d (Li et al. 2020)"
+  MBON28: "atypical MBON α′3 (Li et al. 2020)"
+  MBON29: "atypical MBON γ4γ5 (Li et al. 2020)"
+  MBON30: "atypical MBON γ1γ2γ3 (Li et al. 2020)"
+  MBON31: "atypical MBON α′1a (Li et al. 2020)"
+  MBON32: "atypical MBON γ2 (Li et al. 2020)"
+  MBON33: "atypical MBON γ2γ3 (Li et al. 2020)"
+  MBON35: "atypical MBON γ2 (Li et al. 2020)"
+
+# ---------------------------------------------------------------------------
+# MBON valence rule (spec §15.1, pre-registered 2026-10-30, commit 6436e88).
+# dan_identity: each MBON's sign comes from its direct DAN->MBON synapses in the
+# connectome: P = synapses from all PAM, Q = synapses from all PPL1 (cell_types above).
+# P > Q -> -1 (avoid; PAM = reward dopamine depresses avoidance outputs),
+# Q > P -> +1 (approach), P + Q < 5 or P == Q -> 0 (excluded).
+# "Opposite valence" organisation: Aso et al. 2014b eLife 3:e04580; Aso & Rubin 2016
+# eLife 5:e16135; Bennett et al. 2021 Nat Commun 12:2569. Known exceptions (γ3/γ3β′1,
+# α1) carry the rule's sign anyway, as pre-registered.
+# The `mbon_sign` table below is the earlier Aso 2014b per-type table; it is kept for
+# reference and documentation only and is NOT used for the drive under dan_identity.
+# ---------------------------------------------------------------------------
+valence_rule: dan_identity
+
+# ---------------------------------------------------------------------------
+# (Reference only under valence_rule: dan_identity.)
+# MBON valence: +1 approach, -1 avoid, 0 unknown (contributes no drive).
+# Source: Aso et al. 2014b eLife 3:e04580, "Mushroom body output neurons encode
+# valence and guide memory-based action selection in Drosophila".
+# Rule used (no guesses): a type gets a non-zero sign only if it is labelled
+# (not in brackets, i.e. not weak/stochastic, Table 2) by one of the six split-GAL4
+# drivers selected for robust CsChrimson phenotypes in the four-quadrant
+# red-light assay (Figure 2C screen; reproduced in Figure 3G-I; choice-zone
+# behaviour Figure 5D): avoidance MB434B, MB011B (glutamatergic);
+# attraction MB112C, MB083C (GABAergic), MB077B, MB052B (cholinergic).
+# Text: "all MBONs eliciting aversion were glutamatergic and all the MBONs
+# eliciting attraction were either GABAergic or cholinergic."
+# Caveat: MB011B, MB434B, MB083C and MB052B label several types together; the
+# sign is the group's activation phenotype, applied to each labelled member.
+# ---------------------------------------------------------------------------
+mbon_sign:
+  MBON01: {sign: -1, citation: "Aso 2014b Fig 2C/Fig 3G-I: MB011B (MBON-γ5β′2a, -β′2mp, -β′2mp_bilateral; Table 2) activation -> avoidance; Fig 5D choice zone."}
+  MBON02: {sign: 0, citation: "MBON-β2β′2a: only driver MB399B; not among the drivers with a reported activation phenotype in Aso 2014b. Unknown."}
+  MBON03: {sign: -1, citation: "Aso 2014b Fig 2C/Fig 3G-I: MB011B (MBON-γ5β′2a, -β′2mp, -β′2mp_bilateral; Table 2) activation -> avoidance."}
+  MBON04: {sign: -1, citation: "Aso 2014b Fig 2C/Fig 3G-I: MB011B (MBON-γ5β′2a, -β′2mp, -β′2mp_bilateral; Table 2) activation -> avoidance."}
+  MBON05: {sign: -1, citation: "Aso 2014b Fig 2C/Fig 3G-I: MB434B (MBON-γ4>γ1γ2, MBON-β1>α; Table 2) activation -> avoidance; Fig 5D; Video 2."}
+  MBON06: {sign: -1, citation: "Aso 2014b Fig 2C/Fig 3G-I: MB434B (MBON-γ4>γ1γ2, MBON-β1>α; Table 2) activation -> avoidance; Fig 5D; Video 2."}
+  MBON07: {sign: 0, citation: "MBON-α1 (MB310C): no activation phenotype reported in the Aso 2014b text. Unknown."}
+  MBON09: {sign: 1, citation: "Aso 2014b Fig 2C/Fig 3G-I: MB083C (MBON-γ3, MBON-γ3β′1, both labelled; Table 2) activation -> attraction (GABAergic); Fig 5D. γ3 and γ3β′1 are always co-labelled (Fig 2C legend); MBON08 absent in v783."}
+  MBON10: {sign: 0, citation: "MBON-β′1 (MB057B): no activation phenotype reported in Aso 2014b. Unknown."}
+  MBON11: {sign: 1, citation: "Aso 2014b Fig 2C/Fig 3G-I: MB112C (MBON-γ1pedc>α/β only; Table 2) activation -> attraction; text: single cell type 'had a significant effect'; Fig 5D."}
+  MBON12: {sign: 1, citation: "Aso 2014b Fig 2C/Fig 3G-I: MB077B (MBON-γ2α′1 only; Table 2) activation -> attraction (cholinergic); Fig 4 MB112C+MB077B strongest attraction; Fig 5D."}
+  MBON13: {sign: 0, citation: "MBON-α′2 (MB018B/MB082C/MB091C): no activation phenotype reported in Aso 2014b text. Unknown."}
+  MBON14: {sign: 0, citation: "MBON-α3 (MB082C/MB093C): no activation phenotype reported in Aso 2014b text. Unknown."}
+  MBON15: {sign: 1, citation: "Aso 2014b Fig 2C/Fig 3G-I: MB052B (MBON-α2sc, MBON-α′3ap, MBON-α′1 labelled; α2p3p and α′3m weak; Table 2) activation -> attraction (cholinergic V2 cluster); Fig 5D."}
+  MBON15-like: {sign: 0, citation: "Hemibrain-defined variant of MBON-α′1 (Li et al. 2020); not identified in Aso 2014b drivers. Unknown."}
+  MBON16: {sign: 1, citation: "Aso 2014b Fig 2C/Fig 3G-I: MB052B (MBON-α2sc, MBON-α′3ap, MBON-α′1 labelled; Table 2) activation -> attraction (cholinergic V2 cluster); Fig 5D."}
+  MBON17: {sign: 0, citation: "MBON-α′3m is only weakly/stochastically labelled by MB052B (bracketed in Aso 2014b Table 2). Unknown."}
+  MBON17-like: {sign: 0, citation: "Hemibrain-defined variant of MBON-α′3m (Li et al. 2020); not identified in Aso 2014b drivers. Unknown."}
+  MBON18: {sign: 1, citation: "Aso 2014b Fig 2C/Fig 3G-I: MB052B (MBON-α2sc, MBON-α′3ap, MBON-α′1 labelled; Table 2) activation -> attraction (cholinergic V2 cluster); Fig 5D."}
+  MBON19: {sign: 0, citation: "MBON-α2p3p is only weakly/stochastically labelled by MB052B (bracketed in Aso 2014b Table 2). Unknown."}
+  MBON20: {sign: 0, citation: "MBON-γ1γ2: no driver in Aso 2014b (screen covered 20 of 22 types). Unknown."}
+  MBON21: {sign: 0, citation: "MBON-γ4γ5: no driver in Aso 2014b. Unknown."}
+  MBON22: {sign: 0, citation: "MBON-calyx (MB242A/MB622B): no activation phenotype reported; transmitter undetermined. Unknown."}
+  MBON23: {sign: 0, citation: "Not tested in Aso 2014b. Unknown."}
+  MBON24: {sign: 0, citation: "Atypical MBON defined in the hemibrain (Li et al. 2020); not tested in Aso 2014b. Unknown."}
+  MBON25: {sign: 0, citation: "Atypical MBON defined in the hemibrain (Li et al. 2020); not tested in Aso 2014b. Unknown."}
+  MBON26: {sign: 0, citation: "Atypical MBON defined in the hemibrain (Li et al. 2020); not tested in Aso 2014b. Unknown."}
+  MBON27: {sign: 0, citation: "Atypical MBON defined in the hemibrain (Li et al. 2020); not tested in Aso 2014b. Unknown."}
+  MBON28: {sign: 0, citation: "Atypical MBON defined in the hemibrain (Li et al. 2020); not tested in Aso 2014b. Unknown."}
+  MBON29: {sign: 0, citation: "Atypical MBON defined in the hemibrain (Li et al. 2020); not tested in Aso 2014b. Unknown."}
+  MBON30: {sign: 0, citation: "Atypical MBON defined in the hemibrain (Li et al. 2020); not tested in Aso 2014b. Unknown."}
+  MBON31: {sign: 0, citation: "Atypical MBON defined in the hemibrain (Li et al. 2020); not tested in Aso 2014b. Unknown."}
+  MBON32: {sign: 0, citation: "Atypical MBON defined in the hemibrain (Li et al. 2020); not tested in Aso 2014b. Unknown."}
+  MBON33: {sign: 0, citation: "Atypical MBON defined in the hemibrain (Li et al. 2020); not tested in Aso 2014b. Unknown."}
+  MBON35: {sign: 0, citation: "Atypical MBON defined in the hemibrain (Li et al. 2020); not tested in Aso 2014b. Unknown."}
+
+# Calibration 2026-10-30 (Task 5b), memory-centre circuit, seed 0,
+# `scripts/calibrate_memory.py --mb`:
+#  1. odor_rate_hz (PN drive): 300/350/400/450/500 Hz -> KC fraction (5 words) per rate
+#     0.050-0.066 / 0.057-0.075 / 0.062-0.085 / 0.066-0.095 / 0.072-0.108; lowest with all
+#     5 in [0.05, 0.10] = 300 Hz (Jaccard 0.027-0.048; 0.063-0.080 with MBON background).
+#  2. mbon_background_hz: 5/8/10/12/15/20 Hz -> naive MBON mean 5.3/8.4/10.6/12.7/15.8/21.1 Hz;
+#     8-15 Hz fall in the 6-18 Hz target; 12 Hz is closest to the measured 12.1 Hz.
+#  3. beta: naive |expected PI| < 0.15 for all 5 pairs only at beta 0.03 (of 0.03/0.1/0.3/1/3).
+#  4. eta: NOT calibrated. No eta in 0.1-1.0 gives appetitive expected PI > 0 at any beta:
+#     appetitive training lowers CS+ drive (MBON09, approach, sits in a PAM compartment and
+#     carries most of the odor-evoked approach drive). Aversive expected PI vs CS- is
+#     -0.04..+0.02 for every eta and beta. Gate BLOCKED; eta and epsilon left at 0.5 / 0.2.
+#
+# Calibration 2026-10-30 (Task 5c, spec §15), valence_rule dan_identity, signed-sum drive,
+# independent per-arm seeds. ONLY beta was calibrated, and ONLY on naive (untrained) flies;
+# no training was run before beta was written and committed. eta 0.5, epsilon 0.2,
+# odor_rate_hz 300, mbon_background_hz 12, test_trials 100 are fixed by §15.4.
+# Naive drive difference dV = V_A - V_B (100 flies each, seed 0, gate's arm seeds):
+#   apple/pear +10.3, cat/dog -24.9, sun/moon +245.5, red/blue -60.6, bread/salt +33.7 Hz (means);
+#   pooled over the 500 flies sigma0 = 119.0 Hz (sd, ddof=1), 1/sigma0 = 0.0084.
+#   At 1/sigma0 naive sun/moon gives expected PI +0.76 and red/blue -0.24 (fails < 0.15), so
+#   beta = largest value <= 1/sigma0 (3 significant figures, rounded down) with all 5 naive
+#   |expected PI| < 0.15: beta 0.00123 (worst: sun/moon +0.1497).
+params:
+  # Spiking-only (whole-brain / memory-centre spiking models; ignored by the rate model, spec §16):
+  # odor_rate_hz, trial_ms, mbon_background_hz, dan_min_hz.
+  odor_rate_hz: 300  # spiking-only
+  # 2026-10-30 Task R1 (rate model, spec §16): was 2 Hz for the spiking model. In the rate
+  # model KC Hz = r_KC * rate.kc_scale_hz, so 0.001 Hz is >= 1e-4 r-units at kc_scale_hz = 10:
+  # plasticity's "KC active" is then r_KC > 0.
+  kc_threshold_hz: 0.001
+  dan_rate_hz: 200
+  dan_ref_hz: 50
+  dan_min_hz: 5  # spiking-only
+  dan_min_synapses: 5
+  eta: 0.5
+  epsilon: 0.2
+  floor: 0.05
+  # 2026-10-30 Task R2 (rate model, spec §16): was 0.00123 (Task 5c, spiking model).
+  # Naive-only calibration, see the `rate:` block comment.
+  beta: 0.00492
+  test_trials: 100
+  trial_ms: 1000  # spiking-only
+  mbon_background_hz: 12  # spiking-only
+  # Target for the naive (no odor) MBON mean rate that mbon_background_hz is
+  # calibrated to. Source: Hafez et al. 2023 eLife 12:e77578 (whole-cell recordings):
+  # "spontaneous firing activity of MBON-α3 with an average frequency of 12.1Hz".
+  # Only one MBON type is measured there; the +-50% width (6-18 Hz) is an assumption.
+  mbon_spontaneous_target_hz: [6, 18]
+
+# ---------------------------------------------------------------------------
+# Rate model of the memory centre (spec §16, flybrain/rate_mb.py; Lab runs only).
+# Calibration 2026-10-30 (Task R2), PRE-REGISTERED, untrained flies only: no training run
+# before these values were committed. `scripts/calibrate_memory.py --rate`, MB circuit,
+# 5 gate words (treat apple danger water music), seed 0, the gate's draws.
+#  1. theta x g_APL (theta 0-0.8 step 0.005; g 0/0.25/0.5/1/2/4/8/16): all 5 words in
+#     5-10% active KCs (mean KC Hz >= kc_threshold_hz) first at g_APL 0.5, only at theta 0.26
+#     (g 0 and 0.25: no theta passes; g 1: 0.255; 2: 0.240-0.250; 4: 0.210-0.235;
+#     8: 0.150-0.215; 16: 0.030-0.170). Chosen: lowest g_APL 0.5, theta 0.26 ->
+#     fractions 0.0572 0.0518 0.0977 0.0500 0.0717; Jaccard 0.009-0.034.
+#  2. b_hz 12: naive MBON mean with no odor = 12.000 Hz (no KC active without odor);
+#     measured resting rate ~12 Hz (Hafez et al. 2023).
+#  3. w0: rise of the mean MBON rate (all 96 rows) over b, mean of the 5 words, 100 flies:
+#     1.79/2.01/2.23/2.46/2.68 -> 40.1/45.0/49.9/55.1/60.0%; nearest 50%: w0 2.23.
+#  4. noise_sd 0.1 (fixed, spec §16).
+#  5. beta (params.beta): naive dV = V_A - V_B on the gate's pairs (arm_seeds, seed 0):
+#     apple/pear +61.5, cat/dog -38.7, sun/moon -40.0, red/blue +19.4, bread/salt -26.4 Hz;
+#     largest beta with all 5 naive |expected PI| < 0.15 = 0.004929 -> 0.00492 (3 s.f.,
+#     rounded down; worst apple/pear +0.1497).
+#   theta       KC threshold (dimensionless, h is normalised PN input)
+#   g_apl       APL feedback gain on mean(r_KC)
+#   b_hz        MBON baseline rate (Hz)
+#   w0          equal starting KC->MBON strength (Hz per unit r_KC), choice A
+#   noise_sd    per-fly SD of PN rate noise (r_PN = 1 + xi)
+#   max_iter    cap on bisection steps for the APL feedback solve (hitting it is an error)
+#   tol         bisection tolerance on |G| for m = mean(r_KC)
+#   kc_scale_hz reported KC rate in Hz per unit r_KC (ruling R1, default 10)
+# ---------------------------------------------------------------------------
+rate:
+  theta: 0.26
+  g_apl: 0.5
+  b_hz: 12.0
+  w0: 2.23
+  noise_sd: 0.1
+  max_iter: 200
+  tol: 1.0e-6
+  kc_scale_hz: 10
+
+# Natural-mode teaching signal: channel ids in config/channels.yaml, run at "high".
+natural:
+  reward: sugar
+  punishment: bitter

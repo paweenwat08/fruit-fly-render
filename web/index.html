@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Talk with a fruit fly</title>
+  <meta name="description" content="Send a message to a whole-brain spiking model of the fruit fly and see which behaviors light up.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M6 3h20a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H14l-6 5v-5H6a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z' fill='%23C4B5FD'/><ellipse cx='12.2' cy='15' rx='3' ry='6' transform='rotate(-28 12.2 15)' fill='%23FFFFFF' fill-opacity='.9' stroke='%230D0E10' stroke-width='.8'/><ellipse cx='19.8' cy='15' rx='3' ry='6' transform='rotate(28 19.8 15)' fill='%23FFFFFF' fill-opacity='.9' stroke='%230D0E10' stroke-width='.8'/><ellipse cx='16' cy='16' rx='2.5' ry='5' fill='%230D0E10'/><circle cx='16' cy='10' r='2.4' fill='%230D0E10'/><circle cx='14.6' cy='9.4' r='1.3' fill='%23E0453A'/><circle cx='17.4' cy='9.4' r='1.3' fill='%23E0453A'/></svg>">
+  <link rel="stylesheet" href="style.css?v=31">
+</head>
+<body>
+  <!-- shared paint for every fly illustration (gradients, compound-eye texture) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="fly-eye" cx="40%" cy="35%" r="70%">
+        <stop offset="0" stop-color="#E0453A"/><stop offset=".6" stop-color="#A3231B"/><stop offset="1" stop-color="#5C110C"/>
+      </radialGradient>
+      <pattern id="fly-omm" width="3.2" height="2.8" patternUnits="userSpaceOnUse">
+        <circle cx="1.6" cy="1.4" r=".9" fill="rgba(0,0,0,.28)"/>
+      </pattern>
+      <linearGradient id="fly-thorax" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#C9A170"/><stop offset=".55" stop-color="#A27A4C"/><stop offset="1" stop-color="#6E5033"/>
+      </linearGradient>
+      <linearGradient id="fly-abd" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#D2AC78"/><stop offset="1" stop-color="#8C6740"/>
+      </linearGradient>
+      <linearGradient id="fly-head" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#C69B66"/><stop offset="1" stop-color="#7E5B38"/>
+      </linearGradient>
+      <clipPath id="fly-abd-clip"><ellipse cx="226" cy="102" rx="48" ry="26"/></clipPath>
+    </defs>
+  </svg>
+
+<nav class="nav" id="top-nav" aria-label="Main">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 3h20a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H14l-6 5v-5H6a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z" fill="#C4B5FD"/><ellipse cx="12.2" cy="15" rx="3" ry="6" transform="rotate(-28 12.2 15)" fill="#FFFFFF" fill-opacity=".9" stroke="#0D0E10" stroke-width=".8"/><ellipse cx="19.8" cy="15" rx="3" ry="6" transform="rotate(28 19.8 15)" fill="#FFFFFF" fill-opacity=".9" stroke="#0D0E10" stroke-width=".8"/><ellipse cx="16" cy="16" rx="2.5" ry="5" fill="#0D0E10"/><circle cx="16" cy="10" r="2.4" fill="#0D0E10"/><circle cx="14.6" cy="9.4" r="1.3" fill="#E0453A"/><circle cx="17.4" cy="9.4" r="1.3" fill="#E0453A"/></svg></span><span class="brand-name" data-i18n>Talk with a fruit fly</span></a>
+    <div class="nav-actions">
+    </div>
+  </nav>
+
+  <header class="hero">
+    <h1 data-i18n>Talk with a fruit fly</h1>
+    <p class="lede" data-i18n>Say something, then watch a simulated fly brain decide what to do.</p>
+    <ol class="how" aria-label="How it works" data-i18n-attr="aria-label">
+      <li><span class="how-n" aria-hidden="true">1</span><span data-i18n-html="how-1"><b>You say something</b> to the fly.</span></li>
+      <li><span class="how-n" aria-hidden="true">2</span><span data-i18n-html="how-2"><b>It becomes a sense</b>: a taste, a touch, a sound or a shadow.</span></li>
+      <li><span class="how-n" aria-hidden="true">3</span><span data-i18n-html="how-3"><b>Its brain reacts</b>: 138,584 real fly neurons pick what it does.</span></li>
+    </ol>
+  </header>
+
+  <main id="thread" class="thread" role="log" aria-live="polite" aria-label="Conversation"></main>
+
+  <section class="composer" aria-label="Send a stimulus">
+    <div class="chips-row" hidden>
+      <span class="chips-label" id="chips-label" data-i18n>Or give it a sense directly:</span>
+      <div id="channel-chips" class="channel-chips" role="group" aria-labelledby="chips-label"></div>
+    </div>
+    <p class="composer-note" data-i18n>Refreshing the page clears the chat.</p>
+    <form id="talk-form" class="talk-form" novalidate>
+      <label for="message" class="sr-only" data-i18n>Message to the fly</label>
+      <textarea id="message" name="message" rows="1"
+        data-i18n-attr="placeholder" placeholder="Say something to the fly, e.g. here's some sugar water"
+        aria-describedby="form-hint"></textarea>
+      <button type="submit" id="send" class="send" data-i18n>Send</button>
+      <p id="form-hint" class="form-hint"><span id="form-error" class="form-error" role="alert"></span><span id="counter" class="counter">0 / 500</span></p>
+    </form>
+  </section>
+
+  <footer class="foot">
+    <p data-i18n>Model of anatomical connectivity, not a recording of a living fly.</p>
+    <p data-i18n-html="foot-data">Connectome data: <a href="https://flywire.ai" rel="noopener">FlyWire</a>
+      (Dorkenwald et al. 2024; Schlegel et al. 2024), licensed
+      <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="noopener license">CC BY-NC 4.0</a>.
+      Brain model after Shiu et al. 2024.</p>
+  </footer>
+
+  <template id="fly">
+    <svg class="fly" viewBox="0 0 320 190" role="img" aria-label="Fly illustration">
+      <!-- far-side legs, behind the body -->
+      <g aria-hidden="true">
+        <path class="leg leg-far femur" d="M150 112 L 160 134"/><path class="leg leg-far tibia" d="M160 134 L 158 158"/><path class="leg leg-far tarsus" d="M158 158 L 160 172 L 166 176"/>
+        <path class="leg leg-far femur" d="M172 110 L 196 128"/><path class="leg leg-far tibia" d="M196 128 L 214 150"/><path class="leg leg-far tarsus" d="M214 150 L 224 164 L 232 168"/>
+      </g>
+      <!-- body: banded abdomen, bristly thorax, head with red compound eye -->
+      <g class="body" aria-hidden="true">
+        <ellipse cx="226" cy="102" rx="48" ry="26" fill="url(#fly-abd)"/>
+        <g clip-path="url(#fly-abd-clip)" fill="#3E2A18" opacity=".85">
+          <path d="M200 74 C 196 90, 196 112, 202 130 L 210 130 C 205 112, 205 90, 208 74 Z"/>
+          <path d="M220 74 C 216 90, 216 112, 222 130 L 231 130 C 226 112, 226 90, 229 74 Z"/>
+          <path d="M240 74 C 237 90, 237 112, 242 130 L 252 130 C 247 112, 247 90, 250 74 Z"/>
+          <path d="M258 74 C 256 90, 256 112, 261 130 L 280 130 L 280 74 Z"/>
+        </g>
+        <ellipse cx="226" cy="102" rx="48" ry="26" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1"/>
+        <ellipse cx="150" cy="92" rx="36" ry="27" fill="url(#fly-thorax)"/>
+        <ellipse cx="146" cy="82" rx="22" ry="10" fill="rgba(255,255,255,.08)"/>
+        <ellipse cx="184" cy="76" rx="11" ry="7" fill="#9C7448"/>
+        <path class="bristle" d="M132 70 q 2 -8 10 -12"/><path class="bristle" d="M144 66 q 4 -8 12 -10"/>
+        <path class="bristle" d="M158 66 q 6 -6 14 -6"/><path class="bristle" d="M170 70 q 8 -4 16 -2"/>
+        <path class="bristle" d="M182 72 q 10 -4 18 0"/><path class="bristle" d="M186 74 q 10 0 16 6"/>
+        <path d="M180 100 L 188 108" stroke="#8E6B45" stroke-width="1.5"/><circle cx="190" cy="110" r="3" fill="#C9A170"/>
+        <ellipse cx="96" cy="94" rx="22" ry="24" fill="url(#fly-head)"/>
+        <ellipse cx="92" cy="90" rx="16" ry="19" fill="url(#fly-eye)"/>
+        <ellipse cx="92" cy="90" rx="16" ry="19" fill="url(#fly-omm)"/>
+        <ellipse cx="87" cy="83" rx="5" ry="3.5" fill="rgba(255,255,255,.28)"/>
+        <path class="bristle" d="M100 72 q 6 -8 14 -8"/><path class="bristle" d="M94 71 q 2 -8 8 -12"/>
+      </g>
+      <!-- mid + hind legs -->
+      <g id="legs" class="region">
+        <path class="leg femur" d="M146 114 L 150 138"/><path class="leg tibia" d="M150 138 L 144 162"/><path class="leg tarsus" d="M144 162 L 142 176 L 136 180"/>
+        <path class="leg femur" d="M166 112 L 188 134"/><path class="leg tibia" d="M188 134 L 200 158"/><path class="leg tarsus" d="M200 158 L 208 172 L 216 176"/>
+      </g>
+      <!-- wings: veined, see-through -->
+      <g id="wings" class="region">
+        <path class="wing" d="M168 70 C 206 50, 262 44, 298 54 C 310 60, 302 76, 276 82 C 240 90, 200 86, 168 78 Z" opacity=".7" transform="translate(4 6)"/>
+        <path class="wing" d="M166 70 C 204 48, 262 40, 298 50 C 310 56, 302 72, 276 78 C 240 86, 200 84, 166 76 Z"/>
+        <path class="vein" d="M168 70 C 210 54, 260 46, 298 50"/>
+        <path class="vein" d="M168 72 C 212 60, 262 56, 304 60"/>
+        <path class="vein" d="M168 74 C 214 68, 262 68, 300 68"/>
+        <path class="vein" d="M168 76 C 210 76, 250 78, 280 78"/>
+        <path class="vein" d="M226 58 L 228 72"/><path class="vein" d="M252 66 L 254 76"/>
+      </g>
+      <!-- front legs -->
+      <g id="front-legs" class="region">
+        <path class="leg femur" d="M126 112 L 112 132"/><path class="leg tibia" d="M112 132 L 100 154"/><path class="leg tarsus" d="M100 154 L 92 168 L 84 172"/>
+      </g>
+      <!-- antennae: segments + feathery arista -->
+      <g id="antennae" class="region">
+        <path class="leg tibia" d="M86 74 L 80 66"/>
+        <ellipse cx="78" cy="62" rx="4" ry="5.5" fill="#B08453"/>
+        <path class="leg tarsus arista" d="M76 57 C 72 46, 66 40, 58 36"/>
+        <path class="leg tarsus arista" d="M73 50 l -5 -1 M70 45 l -5 0 M66 41 l -4 1 M74 50 l 2 -4 M71 45 l 3 -4 M67 41 l 3 -4" stroke-width=".8"/>
+      </g>
+      <!-- proboscis -->
+      <g id="proboscis" class="region">
+        <g class="proboscis-body">
+          <path class="rostrum" d="M88 114 L 82 128" stroke="#8E6B45" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <ellipse class="labellum" cx="80" cy="132" rx="6" ry="4" fill="#A27A4C"/>
+        </g>
+        <path class="x-mark" aria-hidden="true" d="M56 124 L 64 132 M64 124 L 56 132"/>
+      </g>
+    </svg>
+  </template>
+
+  <script src="i18n.js?v=31"></script>
+  <script src="icons.js?v=23"></script>
+  <script src="feelings.js?v=7"></script>
+  <script src="brainmap.js?v=7"></script>
+  <script src="app.js?v=30"></script>
+</body>
+</html>
